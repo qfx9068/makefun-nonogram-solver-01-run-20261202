@@ -206,6 +206,16 @@ function probe(p: Puzzle, grid: Int8Array, sc: Scratch, budget: { trials: number
         grid.set(trialA);
         return 'solved';
       }
+      if (budget.trials <= 0) {
+        // Out of budget mid-cell: a contradiction still settles the cell.
+        if (statusA === 'contradiction') {
+          grid[cell] = EMPTY;
+          const dE = cellDirty(p, cell);
+          return propagate(p, grid, sc, dE.rows, dE.cols);
+        }
+        const d = allDirty(p);
+        return propagate(p, grid, sc, d.rows, d.cols);
+      }
       const trialB = grid.slice();
       trialB[cell] = EMPTY;
       const dB = cellDirty(p, cell);
